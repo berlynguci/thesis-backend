@@ -4,9 +4,9 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
 from pathlib import Path
 
-from routers.baseline_routes import router as baseline_router
-from routers.dataset_routes import router as dataset_router
-from routers.enhanced_routes import router as enhanced_router
+from backend.routers.baseline_routes import router as baseline_router
+from backend.routers.dataset_routes import router as dataset_router
+from backend.routers.enhanced_routes import router as enhanced_router
 
 STATIC_DIR = Path(__file__).parent / "static"
 
