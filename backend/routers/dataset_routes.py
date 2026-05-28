@@ -3,12 +3,12 @@ import json
 import uuid
 from typing import Any, Dict, Optional
 
-from fastapi import APIRouter, File, Form, HTTPException, UploadFile, Response
+from fastapi import APIRouter, File, Form, UploadFile, Response
 from fastapi.responses import StreamingResponse
 
-from backend.schemas import FieldMapping
-from backend.state import DATASETS
-from backend.services.dataset_service import (
+from schemas import FieldMapping
+from state import DATASETS
+from services.dataset_service import (
     autofill_mapping_from_known_columns,
     infer_dataset_role,
     normalize_dataset,

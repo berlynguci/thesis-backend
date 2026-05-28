@@ -5,11 +5,12 @@ import numpy as np
 import pandas as pd
 from fastapi import HTTPException, UploadFile
 
-from backend.config import RUN_PROFILES
-from backend.schemas import FieldMapping
-from backend.services.distance_service import haversine_km
-from backend.services.zomato_service import reconstruct_raw_zomato_dataset
-from backend.services.base_reconstruction_service import reconstruct_generic_uploaded_dataset
+from config import RUN_PROFILES
+from schemas import FieldMapping
+from services.distance_service import haversine_km
+from services.amazon_service import reconstruct_raw_amazon_dataset
+from services.zomato_service import reconstruct_raw_zomato_dataset
+from services.base_reconstruction_service import reconstruct_generic_uploaded_dataset
 
 # ============================================================
 # SECTION 6: Dataset upload, normalization, and reconstruction
@@ -194,10 +195,9 @@ def normalize_dataset(
 
         out.reset_index(drop=True, inplace=True)
         return out
-    
+
     # dataset-specific raw reconstruction
     if source_role == "primary_reconstruction":
-        from services.amazon_service import reconstruct_raw_amazon_dataset
         return reconstruct_raw_amazon_dataset(df, mapping)
 
     if source_role == "comparative_template":
@@ -313,6 +313,23 @@ def build_routing_nodes(df: pd.DataFrame) -> pd.DataFrame:
     agg["node_name"] = agg["customer_name"]
 
     return agg.reset_index(drop=True)
+
+def parse_order_date_series(series: pd.Series) -> pd.Series:
+    text = series.astype(str).str.strip()
+
+    # First try day-first parsing, which matches Zomato-style Order_Date better
+    parsed = pd.to_datetime(text, errors="coerce", dayfirst=True)
+
+    # Fallback: try default parsing for already ISO-like values
+    fallback_mask = parsed.isna()
+    if fallback_mask.any():
+        parsed.loc[fallback_mask] = pd.to_datetime(
+            text.loc[fallback_mask], errors="coerce"
+        )
+
+    if parsed.notna().any():
+        return parsed.dt.normalize()
+    return parsed
 
 def safe_float(v: Any, default: float = 0.0) -> float:
     try:
