@@ -3,7 +3,7 @@ import json
 import uuid
 from typing import Any, Dict, Optional
 
-from fastapi import APIRouter, File, Form, UploadFile, Response
+from fastapi import APIRouter, File, Form, HTTPException, UploadFile, Response
 from fastapi.responses import StreamingResponse
 
 from schemas import FieldMapping
