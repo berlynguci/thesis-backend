@@ -54,9 +54,6 @@ from backend.services.routing_service import (
 router = APIRouter()
 
 @router.post("/api/runs/baseline")
-@router.post("/api/runs/baseline/add-customers")
-
-
 def run_baseline(req: BaselineRequest) -> Dict[str, Any]:
     """
     Executes the baseline routing algorithm.
@@ -277,6 +274,7 @@ def run_baseline(req: BaselineRequest) -> Dict[str, Any]:
 #   going to only one representative.
 # ============================================================
 
+@router.post("/api/runs/baseline/add-customers")
 def add_customers_to_baseline(req: BaselineAddCustomersRequest) -> Dict[str, Any]:
     """
     Updates an existing baseline run with newly added customers.
