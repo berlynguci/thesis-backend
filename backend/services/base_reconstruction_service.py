@@ -1,4 +1,10 @@
+from fastapi import HTTPException
+import numpy as np
+import pandas as pd
 
+from backend.schemas import FieldMapping
+from backend.services.dataset_service import parse_order_date_series
+from backend.services.distance_service import haversine_km
 
 def _base_reconstruct_from_mapping(
     df: pd.DataFrame, mapping: FieldMapping
